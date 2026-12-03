@@ -4,10 +4,18 @@
 #include "SystemDefines.hpp"
 #include "main.h"
 #include "stm32h7xx_hal.h"
+#include "CubeRTOS.hpp"
+
+static inline void FlashDelayMs(uint32_t ms) {
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING) {
+        vTaskDelay(pdMS_TO_TICKS(ms));
+    } else {
+        HAL_Delay(ms);
+    }
+}
 
 #if (_MX66XX_USE_FREERTOS == 1)
-#include "cmsis_os.h"
-#define MX66xx_Delay(delay) osDelay(delay)
+#define MX66xx_Delay(delay) FlashDelayMs(delay)
 #else
 #define MX66xx_Delay(delay) HAL_Delay(delay)
 #endif
@@ -249,9 +257,9 @@ bool MX66xx_Init(void)
     mx66xx.Addr4Byte = 0;
 
     while (HAL_GetTick() < 15)
-        HAL_Delay(1);
+        FlashDelayMs(1);
 
-    HAL_Delay(15);
+    FlashDelayMs(15);
 
     mx66xx.JedecId = MX66xx_ReadID();
     if (mx66xx.JedecId == 0 || mx66xx.JedecId == 0xFFFFFF)

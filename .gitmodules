@@ -10,4 +10,4 @@
 [submodule "AltitudePredictionFilter"]
 	path = AltitudePredictionFilter
 	url = https://github.com/UCSOAR/AltitudePredictionFilter.git
-	branch = redesign
+	branch = javier/apogee-predictor-opt

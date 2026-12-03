@@ -4,10 +4,18 @@
 #include "SystemDefines.hpp"
 #include "main.h"
 #include "stm32h7xx_hal.h"
+#include "CubeRTOS.hpp"
+
+static inline void FlashDelayMs(uint32_t ms) {
+    if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING) {
+        vTaskDelay(pdMS_TO_TICKS(ms));
+    } else {
+        HAL_Delay(ms);
+    }
+}
 
 #if (_MX66XX_USE_FREERTOS == 1)
-#include "cmsis_os.h"
-#define MX66xxQSPI_Delay(delay) osDelay(delay)
+#define MX66xxQSPI_Delay(delay) FlashDelayMs(delay)
 #else
 #define MX66xxQSPI_Delay(delay) HAL_Delay(delay)
 #endif
@@ -269,7 +277,7 @@ static bool MX66xxQSPI_PrepareWrite(void)
     uint8_t s = MX66xxQSPI_ReadStatusRegister();
     MX66xxQSPI_WriteEnable();
     s = MX66xxQSPI_ReadStatusRegister();
-    HAL_Delay(5);
+    FlashDelayMs(5);
     return MX66xxQSPI_IsWriteEnabled();
 }
 
@@ -446,9 +454,9 @@ bool MX66xxQSPI_Init(void)
     mx66xx_qspi.Lock = 1;
 
     while (HAL_GetTick() < 15)
-        HAL_Delay(1);
+        FlashDelayMs(1);
 
-    HAL_Delay(15);
+    FlashDelayMs(15);
 
     mx66xx_qspi.JedecId = MX66xxQSPI_QPIReadID();
     if ((mx66xx_qspi.JedecId == 0) || (mx66xx_qspi.JedecId == 0xFFFFFF))
