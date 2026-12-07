@@ -170,9 +170,9 @@ void DebugTask::HandleDebugMessage(const char *msg)
   }
 
 #if (configGENERATE_RUN_TIME_STATS == 1)  // enable profiling commands if profiling enabled
-  else if (strcmp(msg, "profile") == 0) {
+  else if (strcmp(msg, "top") == 0) {
     profileSystem = true;
-  } else if (strcmp(msg, "stop profiling") == 0) {
+  } else if (strcmp(msg, "topq") == 0) {
     profileSystem = false;
   }
 #endif
